@@ -5,7 +5,7 @@ form with 95% accuracy tracking.
 
 ![YPDS](https://img.shields.io/badge/YPDS-Yoga%20Pose%20Detection-6366f1?style=for-the-badge)
 
-## 🧘 Features
+## 🧘 Features & Technical Highlights
 
 - **Real-time Pose Detection** - Uses MediaPipe for accurate body tracking
 - **95% Accuracy** - Advanced AI scoring system
@@ -13,6 +13,11 @@ form with 95% accuracy tracking.
 - **Instant Feedback** - Get real-time corrections to improve your form
 - **Session Tracking** - Track your best scores and session time
 - **Reference Images** - See the target pose while practicing
+
+### Key Technical Achievements
+- Stabilized live video skeletal tracking by implementing Exponential Moving Average (EMA) filters via OpenCV and MediaPipe.
+- Classified postures with 95% accuracy by extracting joint angles to train a Scikit-Learn Random Forest model.
+- Delivered zero-latency visual feedback without UI freezing by architecting a multi-threaded CustomTkinter desktop application.
 
 ## 🛠️ Tech Stack
 
