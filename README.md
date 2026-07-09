@@ -2,7 +2,6 @@
 
 A high-performance, real-time computer vision application for automated yoga posture classification and skeletal tracking.
 
----
 
 ## Project Overview
 
@@ -10,7 +9,6 @@ The Yoga Pose Detection System (YPDS) solves the problem of delayed feedback in 
 
 YPDS exists to bridge this gap by providing an automated, localized, privacy-preserving feedback loop. It ingests live video feeds, extracts 3D skeletal landmarks in real-time, smooths the tracking data mathematically, and classifies complex poses using a custom machine learning pipeline. The target users are fitness practitioners seeking real-time form correction, and software engineers analyzing applied computer vision and edge ML architectures.
 
----
 
 ## Key Features
 
@@ -30,7 +28,6 @@ YPDS exists to bridge this gap by providing an automated, localized, privacy-pre
 - **Technical Explanation**: Computer vision inference is computationally expensive and typically blocks UI rendering. 
 - **Implementation Summary**: Architected with `CustomTkinter` using Python `threading`. Video capture, model inference, and UI rendering operate on decoupled threads with thread-safe data passing.
 
----
 
 ## System Architecture
 
@@ -58,7 +55,6 @@ flowchart TD
     GUI --> UserFeedback[Zero-Latency Visual Feedback]
 ```
 
----
 
 ## Folder Structure
 
@@ -80,7 +76,6 @@ YPDS-Yoga-Pose-Detection-System/
 - `pose_landmarker_heavy.task`: The quantized MediaPipe model executed locally for skeletal tracking.
 - `*.pkl`: Serialized Python objects containing fitted `StandardScaler` instances and trained Scikit-Learn models.
 
----
 
 ## Tech Stack
 
@@ -94,7 +89,6 @@ YPDS-Yoga-Pose-Detection-System/
 | **NumPy** | Mathematics | Vectorized operations for calculating 3D angles and Euclidean distances instantly. |
 | **Pandas** | Data Management | Efficient parsing and manipulation of the CSV dataset. |
 
----
 
 ## Installation
 
@@ -125,7 +119,6 @@ pip install -r requirements.txt
 pip install opencv-python mediapipe customtkinter pillow numpy pandas scikit-learn requests
 ```
 
----
 
 ## Running the Project
 
@@ -140,7 +133,6 @@ python desktop_app.py
 2. A splash screen will render, initializing the models.
 3. The main UI will appear. You must select a pose from the sidebar and click "Start Session" to activate the camera.
 
----
 
 ## How It Works
 
@@ -154,7 +146,6 @@ python desktop_app.py
 6. **Classification**: The 1D feature array is passed to the `StandardScaler` and then to the `RandomForestClassifier` to determine the current pose and accuracy score.
 7. **GUI Rendering**: The resulting score, overlaid landmarks, and bounding boxes are passed back to the `CustomTkinter` UI thread.
 
----
 
 ## Algorithm Explanation
 
@@ -175,7 +166,6 @@ Where $\alpha = 0.4$, balancing responsiveness with stability.
 - **Feature Extraction**: $O(K^2)$ where K is the number of key joints (constant time, negligible).
 - **Random Forest**: $O(T \times D)$ where T is trees (150) and D is max depth. Extremely fast inference.
 
----
 
 ## Code Architecture
 
@@ -184,7 +174,6 @@ Where $\alpha = 0.4$, balancing responsiveness with stability.
 - **`LandmarkSmoother`**: A stateless utility class that manages the EMA history queue.
 - **`SplashScreen`**: A standalone top-level window that handles initialization animations asynchronously to prevent blocking the loading of heavy `.pkl` and `.task` files.
 
----
 
 ## Performance
 
@@ -193,7 +182,6 @@ Where $\alpha = 0.4$, balancing responsiveness with stability.
 - **CPU**: Medium usage. Offloading rendering to background threads prevents single-core saturation.
 - **Latency**: End-to-end (capture to render) is typically < 50ms. 
 
----
 
 ## Screenshots
 
@@ -201,13 +189,11 @@ Where $\alpha = 0.4$, balancing responsiveness with stability.
 | :---: | :---: |
 | ![Dashboard Placeholder](https://via.placeholder.com/600x400.png?text=YPDS+Main+Dashboard) | ![Detection Placeholder](https://via.placeholder.com/600x400.png?text=Live+Skeletal+Tracking) |
 
----
 
 ## Demo
 
 ![Demo Placeholder](https://via.placeholder.com/800x450.png?text=Demo+Video+Placeholder)
 
----
 
 ## Configuration
 
@@ -216,7 +202,6 @@ Parameters currently hardcoded but identifiable for configuration:
 - `RF_ESTIMATORS` (default `150`): Located in `YogaPoseClassifier`. Increase for marginal accuracy gains at the cost of memory.
 - `MIN_CONFIDENCE` (default `0.7`): MediaPipe presence/tracking confidence.
 
----
 
 ## Dependencies
 
@@ -229,7 +214,6 @@ Parameters currently hardcoded but identifiable for configuration:
 | `pandas` | `^2.0.0` | CSV ingestion. |
 | `Pillow` | `^10.0.0` | GUI Image processing. |
 
----
 
 ## Error Handling
 
@@ -237,7 +221,6 @@ Parameters currently hardcoded but identifiable for configuration:
 - **Model Loading**: If local `.pkl` files are missing, the system catches the `FileNotFoundError` and defaults to generating a new model from `yoga_poses.csv` dynamically.
 - **Missing Task File**: Validates the presence of `pose_landmarker_heavy.task` on boot. If missing, automatically retrieves the float16 model directly from Google APIs using `urllib`.
 
----
 
 ## Known Limitations
 
@@ -245,7 +228,6 @@ Parameters currently hardcoded but identifiable for configuration:
 - **Single Actor**: The current pipeline is strictly single-person. If multiple people enter the frame, the model will latch onto the most prominent skeleton and ignore others.
 - **Compute Overhead**: Python's Global Interpreter Lock (GIL) limits true parallelism. While threaded, the application is CPU-bound during inference.
 
----
 
 ## Future Improvements
 
@@ -253,27 +235,23 @@ Parameters currently hardcoded but identifiable for configuration:
 2. **Dynamic Time Warping (DTW)**: Implement DTW to score poses over a temporal window rather than strictly per-frame, allowing for analysis of transitions between poses.
 3. **GPU Acceleration**: Port the inference pipeline to utilize DirectML or CUDA bindings for OpenCV/MediaPipe to free up CPU cycles.
 
----
 
 ## Testing
 
 Currently, testing relies on manual UI validation and visual confirmation of model accuracy. 
 **Recommended Strategy**: Implement `pytest` suites targeting the `YogaPoseClassifier` by passing statically extracted landmark arrays to verify deterministic angle calculations and classification outputs.
 
----
 
 ## Security Considerations
 
 - **Privacy**: 100% offline processing. No video frames are transmitted over a network. The only network calls are initial downloads of reference images and model files.
 - **Camera Permissions**: The application requires raw hardware access to the local camera `/dev/video0` or Windows Media Foundation.
 
----
 
 ## Accessibility
 
 The GUI utilizes high-contrast color mappings (Pure Black `#000000` against White `#FFFFFF`) ensuring high readability. Text sizes are explicitly scaled.
 
----
 
 ## Cross Platform Support
 
@@ -283,7 +261,6 @@ The GUI utilizes high-contrast color mappings (Pure Black `#000000` against Whit
 | **macOS** | Supported | Requires explicit camera permissions in System Preferences. |
 | **Linux (Ubuntu)** | Supported | May require `v4l2` drivers for camera mapping. |
 
----
 
 ## API Documentation
 
@@ -292,7 +269,6 @@ Internal modules are tightly coupled to the application state. Key reusable inte
 - `YogaPoseClassifier.extract_features(landmarks: list) -> np.array`: Consumes a MediaPipe landmark array and returns a normalized 1D feature vector for inference.
 - `LandmarkSmoother.smooth(current_landmarks: list) -> list`: Applies EMA to an ongoing stream. Must maintain instance state between frame calls.
 
----
 
 ## Project Highlights
 
@@ -300,7 +276,6 @@ Internal modules are tightly coupled to the application state. Key reusable inte
 - Solved real-world signal noise (camera jitter) using applied mathematics (EMA filters).
 - Achieved complex GUI multi-threading in Python, effectively sidestepping the GIL for UI responsiveness.
 
----
 
 ## Resume Worthy Points
 
@@ -310,7 +285,6 @@ Internal modules are tightly coupled to the application state. Key reusable inte
 * Engineered a scale-invariant feature extraction pipeline utilizing normalized Euclidean distances and 3D vector dot products for robust model training.
 * Designed a localized, edge-compute architecture ensuring 100% offline privacy and negating network latency bottlenecks.
 
----
 
 ## Interview Talking Points
 
@@ -325,7 +299,6 @@ Internal modules are tightly coupled to the application state. Key reusable inte
 5. **What happens if a user is partially off-screen?**
    *Answer*: MediaPipe returns a visibility score for each landmark. The current pipeline attempts to infer missing points, but accuracy degrades. A future improvement is applying a confidence threshold mask before passing arrays to the RF model.
 
----
 
 ## Contribution Guide
 
@@ -335,13 +308,11 @@ Internal modules are tightly coupled to the application state. Key reusable inte
 4. Ensure no blocking logic is added to the main UI thread.
 5. Push to the branch and submit a Pull Request.
 
----
 
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
 
----
 
 ## Acknowledgements
 
@@ -349,7 +320,6 @@ This project is licensed under the [MIT License](LICENSE).
 - **OpenCV** maintainers for the robust vision processing backend.
 - The **Scikit-Learn** community for highly optimized classical ML algorithms.
 
----
 
 ## Repository Metrics
 
@@ -358,7 +328,6 @@ This project is licensed under the [MIT License](LICENSE).
 - **Approximate LOC**: 1,000+
 - **Architecture Type**: Desktop Edge Inference Client
 
----
 
 ## FAQ
 
@@ -368,7 +337,6 @@ A: While possible, MediaPipe's Heavy model may struggle with FPS on ARM CPUs wit
 **Q: Why isn't there a backend server?**  
 A: To guarantee zero latency and complete privacy, all inference is executed at the edge on the local machine.
 
----
 
 ## Contact
 
