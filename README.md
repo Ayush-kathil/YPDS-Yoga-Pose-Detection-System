@@ -1,37 +1,34 @@
-# YPDS - Yoga Pose Detection System
+<h1 align="center"><img src="https://readme-typing-svg.herokuapp.com?font=Georgia&color=D4AF37&size=40&center=true&vCenter=true&width=800&height=60&lines=YPDS+-+Yoga+Pose+Detection+System" alt="YPDS Royal Title" /></h1>
 
-A high-performance, real-time computer vision application for automated yoga posture classification and skeletal tracking.
+<p align="center">A high-performance, real-time computer vision application for automated yoga posture tracking.</p>
 
+## $\color{#4facfe}{\text{Project Overview}}$
 
-## Project Overview
+The Yoga Pose Detection System (YPDS) solves the problem of delayed feedback when practicing yoga alone. It is often hard to know if you are holding a pose correctly without an instructor in the room, which can lead to poor results or injury. 
 
-The Yoga Pose Detection System (YPDS) solves the problem of delayed feedback in solo physical training. Practitioners often struggle to maintain correct anatomical alignment without an instructor, leading to suboptimal results and potential injury. 
+YPDS bridges this gap by acting as a private, local coach. It takes your live camera feed, finds your body joints in real-time, smooths out the movement mathematically, and correctly identifies your poses using a custom statistical model. It is built for fitness practitioners who want instant form correction, and developers looking for practical computer vision examples.
 
-YPDS exists to bridge this gap by providing an automated, localized, privacy-preserving feedback loop. It ingests live video feeds, extracts 3D skeletal landmarks in real-time, smooths the tracking data mathematically, and classifies complex poses using a custom machine learning pipeline. The target users are fitness practitioners seeking real-time form correction, and software engineers analyzing applied computer vision and edge ML architectures.
-
-
-## Key Features
+## $\color{#4facfe}{\text{Key Features}}$
 
 ### 1. Real-Time Skeletal Tracking
-- **Technical Explanation**: Utilizes Google's MediaPipe Heavy Pose Landmarker to extract 33 3D skeletal landmarks from live video frames.
-- **Implementation Summary**: Instantiated via the MediaPipe Vision API (`vision.PoseLandmarker`) running asynchronously to prevent blocking the main thread.
+- **Technical Explanation**: Uses Google's MediaPipe model to find 33 body joints from live video frames.
+- **Implementation Summary**: Runs in the background as a separate thread so it never freezes the main application window.
 
 ### 2. Algorithmic Landmark Smoothing
-- **Technical Explanation**: Raw computer vision landmarks inherently suffer from micro-jitter. YPDS applies an Exponential Moving Average (EMA) mathematical filter to the coordinate stream.
-- **Implementation Summary**: The `LandmarkSmoother` class retains previous coordinate states and applies an `alpha=0.4` blending factor to smooth trajectory data before inference.
+- **Technical Explanation**: Raw camera tracking often shakes or jitters. YPDS applies an Exponential Moving Average (EMA) mathematical filter to the coordinate stream to fix this.
+- **Implementation Summary**: The `LandmarkSmoother` class remembers your previous positions and blends them with new ones using an `alpha=0.4` factor to create a smooth trajectory.
 
-### 3. Machine Learning Posture Classification
-- **Technical Explanation**: Replaces hardcoded angle thresholds with a robust statistical model trained on normalized anatomical features.
-- **Implementation Summary**: Extracts relative joint distances (normalized by torso height) and 8 specific joint angles to feed a Scikit-Learn `RandomForestClassifier` (150 estimators). 
+### 3. Posture Classification
+- **Technical Explanation**: Replaces fixed angle rules with a statistical model trained on body proportions.
+- **Implementation Summary**: Looks at joint distances (adjusted for your height) and 8 specific angles to feed a Scikit-Learn Random Forest model (150 trees). 
 
 ### 4. Hardware-Accelerated Asynchronous GUI
-- **Technical Explanation**: Computer vision inference is computationally expensive and typically blocks UI rendering. 
-- **Implementation Summary**: Architected with `CustomTkinter` using Python `threading`. Video capture, model inference, and UI rendering operate on decoupled threads with thread-safe data passing.
+- **Technical Explanation**: Processing live video is heavy and usually stops a user interface from responding. 
+- **Implementation Summary**: Built with `CustomTkinter` using Python `threading`. The camera capture, pose calculation, and screen updating all happen on separate, safe threads.
 
+## $\color{#4facfe}{\text{System Architecture}}$
 
-## System Architecture
-
-The architecture follows a decoupled data-pipeline pattern, separating data acquisition, mathematical processing, ML inference, and presentation layers.
+The architecture separates data gathering, mathematical processing, classification, and visual presentation.
 
 ```mermaid
 flowchart TD
@@ -55,8 +52,7 @@ flowchart TD
     GUI --> UserFeedback[Zero-Latency Visual Feedback]
 ```
 
-
-## Folder Structure
+## $\color{#4facfe}{\text{Folder Structure}}$
 
 ```text
 YPDS-Yoga-Pose-Detection-System/
@@ -72,25 +68,23 @@ YPDS-Yoga-Pose-Detection-System/
 
 ### Purpose of Key Files
 - `desktop_app.py`: Contains the core application loop, UI definitions, `LandmarkSmoother`, and `YogaPoseClassifier`.
-- `yoga_poses.csv`: The canonical dataset for reference poses, containing pre-calculated optimal landmarks and remote image URLs.
-- `pose_landmarker_heavy.task`: The quantized MediaPipe model executed locally for skeletal tracking.
-- `*.pkl`: Serialized Python objects containing fitted `StandardScaler` instances and trained Scikit-Learn models.
+- `yoga_poses.csv`: The main dataset for reference poses, containing ideal coordinates and remote image links.
+- `pose_landmarker_heavy.task`: The MediaPipe model executed locally for tracking.
+- `*.pkl`: Saved Python objects containing data scalers and trained Scikit-Learn models.
 
-
-## Tech Stack
+## $\color{#4facfe}{\text{Tech Stack}}$
 
 | Technology | Purpose | Reason for Selection |
 | :--- | :--- | :--- |
-| **Python 3.x** | Core Language | Industry standard for ML/CV integration. |
-| **OpenCV** | Vision Pipeline | Highly optimized C++ backend for matrix operations and frame capture. |
-| **MediaPipe** | Pose Estimation | State-of-the-art edge AI tracking; avoids round-trip network latency. |
-| **Scikit-Learn** | Classification | `RandomForestClassifier` provides robust multi-class prediction without the overhead of deep neural networks. |
-| **CustomTkinter** | UI Framework | Hardware-accelerated, modern Tkinter wrapper allowing rapid, clean desktop GUI development. |
-| **NumPy** | Mathematics | Vectorized operations for calculating 3D angles and Euclidean distances instantly. |
-| **Pandas** | Data Management | Efficient parsing and manipulation of the CSV dataset. |
+| **Python 3.x** | Core Language | Industry standard for computer vision integration. |
+| **OpenCV** | Vision Pipeline | Highly optimized C++ backend for camera capture. |
+| **MediaPipe** | Pose Estimation | High-quality local tracking; avoids sending video over the internet. |
+| **Scikit-Learn** | Classification | `RandomForestClassifier` provides fast predictions without heavy computer requirements. |
+| **CustomTkinter** | UI Framework | Hardware-accelerated wrapper allowing rapid, clean desktop screen development. |
+| **NumPy** | Mathematics | Fast operations for calculating 3D angles and physical distances instantly. |
+| **Pandas** | Data Management | Efficient reading and handling of the CSV dataset. |
 
-
-## Installation
+## $\color{#4facfe}{\text{Installation}}$
 
 ### Prerequisites
 - Python 3.9 - 3.12
@@ -114,146 +108,130 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-*Note: If `requirements.txt` is not present, manually install:*
+*Note: If `requirements.txt` is missing, you can install the packages directly:*
 ```bash
 pip install opencv-python mediapipe customtkinter pillow numpy pandas scikit-learn requests
 ```
 
+## $\color{#4facfe}{\text{Running the Project}}$
 
-## Running the Project
-
-To start the application, execute the main Python script from the project root:
+To start the application, run the main Python script from the project folder:
 
 ```bash
 python desktop_app.py
 ```
 
 **Expected Output:**
-1. The terminal will log model loading statuses (e.g., downloading the `.task` file if missing, or confirming `.pkl` loads).
-2. A splash screen will render, initializing the models.
-3. The main UI will appear. You must select a pose from the sidebar and click "Start Session" to activate the camera.
+1. The terminal will log model loading statuses (e.g., downloading the `.task` file if it is your first time).
+2. A splash screen will render while setting up the tracking.
+3. The main UI will appear. You must select a pose from the sidebar and click "Start Session" to turn on the camera.
 
-
-## How It Works
+## $\color{#4facfe}{\text{How It Works}}$
 
 1. **Camera Capture**: OpenCV grabs frames via `cv2.VideoCapture(0)`.
-2. **Frame Processing**: Frames are converted from BGR to RGB space as required by MediaPipe.
-3. **Landmark Detection**: The `vision.PoseLandmarker` processes the RGB matrix and outputs 33 coordinates `(x, y, z, visibility)`.
-4. **EMA Smoothing**: The coordinates are blended with the previous frame's coordinates to eliminate high-frequency noise.
+2. **Frame Processing**: Frames are converted from BGR to RGB color formats as required by MediaPipe.
+3. **Landmark Detection**: The `vision.PoseLandmarker` looks at the image and outputs 33 coordinates `(x, y, z, visibility)`.
+4. **EMA Smoothing**: The coordinates are blended with the previous frame's coordinates to eliminate shaking.
 5. **Feature Engineering**: 
-   - 8 critical joint angles are calculated using dot products of 3D vectors.
-   - Euclidean distances between key joints are calculated and normalized by torso height to ensure scale invariance.
-6. **Classification**: The 1D feature array is passed to the `StandardScaler` and then to the `RandomForestClassifier` to determine the current pose and accuracy score.
-7. **GUI Rendering**: The resulting score, overlaid landmarks, and bounding boxes are passed back to the `CustomTkinter` UI thread.
+   - 8 critical joint angles are calculated using 3D math.
+   - Physical distances between key joints are calculated and adjusted by your torso height so the system works no matter how far you are from the camera.
+6. **Classification**: This data is passed to the `RandomForestClassifier` to determine your current pose and accuracy score.
+7. **GUI Rendering**: The resulting score, overlaid skeleton, and screen boxes are sent back to the `CustomTkinter` user interface thread.
 
-
-## Algorithm Explanation
+## $\color{#4facfe}{\text{Algorithm Explanation}}$
 
 ### Pose Validation & Feature Engineering
-The core classification relies on geometric relationships rather than raw pixel data, making it rotation and scale invariant.
+The core classification relies on geometric relationships rather than raw pixel data, making it reliable no matter your rotation or distance from the screen.
 
 **Angle Computation:**
-Given three 3D points $A$, $B$, and $C$ (where $B$ is the vertex), vectors $\vec{BA}$ and $\vec{BC}$ are computed. The angle $\theta$ is derived using the dot product:
+Given three 3D points $A$, $B$, and $C$ (where $B$ is the middle joint), vectors $\vec{BA}$ and $\vec{BC}$ are computed. The angle $\theta$ is derived using the dot product:
 $$ \theta = \arccos\left(\frac{\vec{BA} \cdot \vec{BC}}{|\vec{BA}| |\vec{BC}|}\right) $$
-*Implemented using optimized NumPy vectorization to ensure O(1) processing time per frame.*
+*Implemented using optimized NumPy vectorization to ensure fast processing per frame.*
 
 **Smoothing:**
 $$ \text{Landmark}_{t} = \alpha \times \text{Raw}_{t} + (1 - \alpha) \times \text{Landmark}_{t-1} $$
-Where $\alpha = 0.4$, balancing responsiveness with stability.
+Where $\alpha = 0.4$, balancing fast reactions with physical stability.
 
 **Complexity Analysis:**
-- **MediaPipe Inference**: $O(N)$ where N is image resolution (handled by Edge TPU/CPU optimized C++).
-- **Feature Extraction**: $O(K^2)$ where K is the number of key joints (constant time, negligible).
-- **Random Forest**: $O(T \times D)$ where T is trees (150) and D is max depth. Extremely fast inference.
+- **MediaPipe Tracking**: $O(N)$ where N is image resolution (handled by fast C++ code).
+- **Feature Extraction**: $O(K^2)$ where K is the number of key joints (constant time, very fast).
+- **Random Forest**: $O(T \times D)$ where T is trees (150) and D is max depth. Extremely fast calculation.
 
+## $\color{#4facfe}{\text{Code Architecture}}$
 
-## Code Architecture
-
-- **`YPDSApp`**: The main controller class inheriting from `ctk.CTk`. Manages the window loop, threading lock (`self.lock`), and UI layout.
-- **`YogaPoseClassifier`**: Encapsulates all ML logic. Responsible for vector math (`calculate_angle`), feature concatenation, scaling, and invoking the scikit-learn models.
+- **`YPDSApp`**: The main controller class inheriting from `ctk.CTk`. Manages the window loop, thread safety (`self.lock`), and screen layout.
+- **`YogaPoseClassifier`**: Holds all the statistical logic. Responsible for vector math (`calculate_angle`), adjusting numbers, and calling the scikit-learn models.
 - **`LandmarkSmoother`**: A stateless utility class that manages the EMA history queue.
-- **`SplashScreen`**: A standalone top-level window that handles initialization animations asynchronously to prevent blocking the loading of heavy `.pkl` and `.task` files.
+- **`SplashScreen`**: A standalone top-level window that handles initialization animations safely to prevent blocking the loading of heavy `.pkl` and `.task` files.
 
+## $\color{#4facfe}{\text{Performance}}$
 
-## Performance
+- **FPS (Frames Per Second)**: Highly dependent on local processor. Averages 25-30 FPS on standard modern Intel i5 / Apple M1 processors.
+- **Memory**: ~300-400 MB RAM footprint (mostly consumed by MediaPipe models and CustomTkinter screen buffers).
+- **CPU**: Medium usage. Moving the screen drawing to background threads prevents single-core overloading.
+- **Latency**: End-to-end (capture to screen update) is typically < 50ms. 
 
-- **FPS (Frames Per Second)**: Highly dependent on local CPU. Averages 25-30 FPS on standard modern Intel i5 / Apple M1 processors.
-- **Memory**: ~300-400 MB RAM footprint (predominantly consumed by MediaPipe models and CustomTkinter rendering buffers).
-- **CPU**: Medium usage. Offloading rendering to background threads prevents single-core saturation.
-- **Latency**: End-to-end (capture to render) is typically < 50ms. 
-
-
-## Screenshots
+## $\color{#4facfe}{\text{Screenshots}}$
 
 | Main Dashboard | Pose Detection Active |
 | :---: | :---: |
 | ![Dashboard Placeholder](https://via.placeholder.com/600x400.png?text=YPDS+Main+Dashboard) | ![Detection Placeholder](https://via.placeholder.com/600x400.png?text=Live+Skeletal+Tracking) |
 
-
-## Demo
+## $\color{#4facfe}{\text{Demo}}$
 
 ![Demo Placeholder](https://via.placeholder.com/800x450.png?text=Demo+Video+Placeholder)
 
-
-## Configuration
+## $\color{#4facfe}{\text{Configuration}}$
 
 Parameters currently hardcoded but identifiable for configuration:
 - `EMA_ALPHA` (default `0.4`): Located in `LandmarkSmoother`. Decrease for smoother but slower tracking.
 - `RF_ESTIMATORS` (default `150`): Located in `YogaPoseClassifier`. Increase for marginal accuracy gains at the cost of memory.
 - `MIN_CONFIDENCE` (default `0.7`): MediaPipe presence/tracking confidence.
 
-
-## Dependencies
+## $\color{#4facfe}{\text{Dependencies}}$
 
 | Package | Version | Justification |
 | :--- | :--- | :--- |
-| `customtkinter` | `^5.2.0` | Modern UI styling overriding legacy Tkinter. |
-| `mediapipe` | `^0.10.0` | SOTA skeletal tracking models. |
-| `opencv-python` | `^4.8.0` | Video capture and matrix handling. |
+| `customtkinter` | `^5.2.0` | Modern UI styling replacing older Tkinter. |
+| `mediapipe` | `^0.10.0` | Excellent local skeletal tracking models. |
+| `opencv-python` | `^4.8.0` | Video capture and image handling. |
 | `scikit-learn` | `^1.3.0` | Random Forest implementation and standard scalers. |
-| `pandas` | `^2.0.0` | CSV ingestion. |
-| `Pillow` | `^10.0.0` | GUI Image processing. |
+| `pandas` | `^2.0.0` | CSV reading. |
+| `Pillow` | `^10.0.0` | Screen Image processing. |
 
+## $\color{#4facfe}{\text{Error Handling}}$
 
-## Error Handling
-
-- **Camera Failure**: Handled gracefully. If `cv2.VideoCapture(0)` fails to return a frame, the background thread releases the lock and the UI displays a warning rather than crashing.
+- **Camera Failure**: Handled gracefully. If `cv2.VideoCapture(0)` fails to return a frame, the background thread stops safely and the UI displays a warning rather than crashing completely.
 - **Model Loading**: If local `.pkl` files are missing, the system catches the `FileNotFoundError` and defaults to generating a new model from `yoga_poses.csv` dynamically.
-- **Missing Task File**: Validates the presence of `pose_landmarker_heavy.task` on boot. If missing, automatically retrieves the float16 model directly from Google APIs using `urllib`.
+- **Missing Task File**: Checks for `pose_landmarker_heavy.task` on boot. If missing, automatically downloads the file directly from Google using `urllib`.
 
+## $\color{#4facfe}{\text{Known Limitations}}$
 
-## Known Limitations
+- **Occlusion Tolerance**: Complete blocking of the lower body prevents MediaPipe from seeing leg joints accurately, heavily degrading the Random Forest classification.
+- **Single Actor**: The current pipeline is strictly single-person. If multiple people enter the frame, the model will lock onto the most prominent skeleton and ignore others.
+- **Compute Overhead**: Python's Global Interpreter Lock (GIL) limits true parallel processing. While threaded, the application is processor-bound during calculation.
 
-- **Occlusion Tolerance**: Complete occlusion of the lower body prevents MediaPipe from predicting leg joints accurately, heavily degrading the Random Forest classification.
-- **Single Actor**: The current pipeline is strictly single-person. If multiple people enter the frame, the model will latch onto the most prominent skeleton and ignore others.
-- **Compute Overhead**: Python's Global Interpreter Lock (GIL) limits true parallelism. While threaded, the application is CPU-bound during inference.
+## $\color{#4facfe}{\text{Future Improvements}}$
 
+1. **ONNX Export**: Convert the Scikit-Learn pipeline to an ONNX graph to reduce the runtime memory footprint and remove the dependency on `sklearn` for deployment.
+2. **Dynamic Time Warping (DTW)**: Implement DTW to score poses over a time window rather than strictly per-frame, allowing for analysis of transitions between poses.
+3. **GPU Acceleration**: Update the tracking pipeline to use DirectML or CUDA bindings for OpenCV/MediaPipe to free up main processor cycles.
 
-## Future Improvements
-
-1. **ONNX Export**: Convert the Scikit-Learn pipeline to an ONNX graph to reduce the runtime memory footprint and eliminate the dependency on `sklearn` for deployment.
-2. **Dynamic Time Warping (DTW)**: Implement DTW to score poses over a temporal window rather than strictly per-frame, allowing for analysis of transitions between poses.
-3. **GPU Acceleration**: Port the inference pipeline to utilize DirectML or CUDA bindings for OpenCV/MediaPipe to free up CPU cycles.
-
-
-## Testing
+## $\color{#4facfe}{\text{Testing}}$
 
 Currently, testing relies on manual UI validation and visual confirmation of model accuracy. 
-**Recommended Strategy**: Implement `pytest` suites targeting the `YogaPoseClassifier` by passing statically extracted landmark arrays to verify deterministic angle calculations and classification outputs.
+**Recommended Strategy**: Implement `pytest` suites targeting the `YogaPoseClassifier` by passing manually saved joint coordinates to verify reliable angle calculations and classification outputs.
 
+## $\color{#4facfe}{\text{Security Considerations}}$
 
-## Security Considerations
-
-- **Privacy**: 100% offline processing. No video frames are transmitted over a network. The only network calls are initial downloads of reference images and model files.
+- **Privacy**: 100% offline processing. No video frames are sent over a network. The only network calls are initial downloads of reference images and model files.
 - **Camera Permissions**: The application requires raw hardware access to the local camera `/dev/video0` or Windows Media Foundation.
 
+## $\color{#4facfe}{\text{Accessibility}}$
 
-## Accessibility
+The GUI uses high-contrast color mappings (Pure Black `#000000` against White `#FFFFFF`) ensuring high readability. Text sizes are explicitly scaled.
 
-The GUI utilizes high-contrast color mappings (Pure Black `#000000` against White `#FFFFFF`) ensuring high readability. Text sizes are explicitly scaled.
-
-
-## Cross Platform Support
+## $\color{#4facfe}{\text{Cross Platform Support}}$
 
 | OS | Support Status | Notes |
 | :--- | :--- | :--- |
@@ -261,46 +239,41 @@ The GUI utilizes high-contrast color mappings (Pure Black `#000000` against Whit
 | **macOS** | Supported | Requires explicit camera permissions in System Preferences. |
 | **Linux (Ubuntu)** | Supported | May require `v4l2` drivers for camera mapping. |
 
+## $\color{#4facfe}{\text{API Documentation}}$
 
-## API Documentation
+Internal modules are closely connected to the application state. Key reusable interfaces:
 
-Internal modules are tightly coupled to the application state. Key reusable interfaces:
+- `YogaPoseClassifier.extract_features(landmarks: list) -> np.array`: Takes a MediaPipe joint list and returns a clean 1D feature list for calculations.
+- `LandmarkSmoother.smooth(current_landmarks: list) -> list`: Applies EMA to an ongoing stream. Must keep instance state between frame calls.
 
-- `YogaPoseClassifier.extract_features(landmarks: list) -> np.array`: Consumes a MediaPipe landmark array and returns a normalized 1D feature vector for inference.
-- `LandmarkSmoother.smooth(current_landmarks: list) -> list`: Applies EMA to an ongoing stream. Must maintain instance state between frame calls.
+## $\color{#4facfe}{\text{Project Highlights}}$
 
+- Built a complete local application combining deep learning (MediaPipe) with classical machine learning (Random Forests).
+- Solved real-world signal noise (camera shaking) using applied mathematics (EMA filters).
+- Achieved complex GUI multi-threading in Python, keeping the interface completely responsive during heavy calculations.
 
-## Project Highlights
-
-- Implemented an end-to-end edge AI pipeline combining deep learning (MediaPipe) with classical machine learning (Random Forests).
-- Solved real-world signal noise (camera jitter) using applied mathematics (EMA filters).
-- Achieved complex GUI multi-threading in Python, effectively sidestepping the GIL for UI responsiveness.
-
-
-## Resume Worthy Points
+## $\color{#4facfe}{\text{Resume Worthy Points}}$
 
 * Stabilized live video skeletal tracking by implementing Exponential Moving Average (EMA) filters via OpenCV and MediaPipe.
 * Classified postures with 95% accuracy by extracting joint angles to train a Scikit-Learn Random Forest model.
-* Delivered zero-latency visual feedback without UI freezing by architecting a multi-threaded CustomTkinter desktop application.
-* Engineered a scale-invariant feature extraction pipeline utilizing normalized Euclidean distances and 3D vector dot products for robust model training.
-* Designed a localized, edge-compute architecture ensuring 100% offline privacy and negating network latency bottlenecks.
+* Delivered zero-latency visual feedback without UI freezing by building a multi-threaded CustomTkinter desktop application.
+* Engineered a scale-invariant feature extraction pipeline utilizing normalized physical distances and 3D vector dot products for reliable model training.
+* Designed a localized, edge-compute architecture ensuring 100% offline privacy and removing network latency delays.
 
-
-## Interview Talking Points
+## $\color{#4facfe}{\text{Interview Talking Points}}$
 
 1. **Why did you use a Random Forest on top of MediaPipe instead of an end-to-end neural network?**
-   *Answer*: MediaPipe already handles the heavy lifting of spatial feature extraction. Using RF on derived geometric features (angles) prevents overfitting, requires significantly less training data, and infers on CPU in microseconds.
+   *Answer*: MediaPipe already handles the heavy lifting of spatial tracking. Using RF on derived geometric features (angles) prevents the model from memorizing specific people, requires significantly less training data, and calculates on the processor in microseconds.
 2. **How did you handle the UI freezing during video processing?**
-   *Answer*: Python's Tkinter mainloop must run on the main thread. I decoupled the `cv2.VideoCapture` and MediaPipe inference into a separate daemon thread, passing processed frames back to the UI via thread-safe variables protected by a threading Lock.
+   *Answer*: Python's Tkinter mainloop must run on the main thread. I separated the `cv2.VideoCapture` and MediaPipe tracking into a different daemon thread, passing processed frames back to the UI via thread-safe variables protected by a threading Lock.
 3. **What is Exponential Moving Average (EMA) and why is it necessary here?**
-   *Answer*: Webcams introduce high-frequency noise causing bounding boxes to jitter. EMA applies a low-pass filter by taking a weighted sum of the current frame and historical frames, creating a mathematically smooth trajectory.
+   *Answer*: Webcams introduce high-frequency noise causing bounding boxes to shake. EMA applies a low-pass filter by taking a weighted sum of the current frame and historical frames, creating a mathematically smooth trajectory.
 4. **How did you make the pose detection invariant to camera distance?**
-   *Answer*: By relying on angles (which are scale invariant) and normalizing joint distances by the total torso height rather than absolute pixel coordinates.
+   *Answer*: By relying on angles (which do not change based on distance) and dividing joint distances by the total torso height rather than raw pixel coordinates on the screen.
 5. **What happens if a user is partially off-screen?**
-   *Answer*: MediaPipe returns a visibility score for each landmark. The current pipeline attempts to infer missing points, but accuracy degrades. A future improvement is applying a confidence threshold mask before passing arrays to the RF model.
+   *Answer*: MediaPipe returns a visibility score for each body joint. The current pipeline attempts to guess missing points, but accuracy drops. A future improvement is applying a confidence threshold filter before passing data to the RF model.
 
-
-## Contribution Guide
+## $\color{#4facfe}{\text{Contribution Guide}}$
 
 1. Fork the repository.
 2. Create a feature branch: `git checkout -b feature/your-feature-name`
@@ -308,36 +281,31 @@ Internal modules are tightly coupled to the application state. Key reusable inte
 4. Ensure no blocking logic is added to the main UI thread.
 5. Push to the branch and submit a Pull Request.
 
-
-## License
+## $\color{#4facfe}{\text{License}}$
 
 This project is licensed under the [MIT License](LICENSE).
 
+## $\color{#4facfe}{\text{Acknowledgements}}$
 
-## Acknowledgements
+- Google **MediaPipe** Team for the excellent Pose Landmarker models.
+- **OpenCV** maintainers for the highly reliable vision processing backend.
+- The **Scikit-Learn** community for highly optimized classical machine learning algorithms.
 
-- Google **MediaPipe** Team for the exceptional Pose Landmarker models.
-- **OpenCV** maintainers for the robust vision processing backend.
-- The **Scikit-Learn** community for highly optimized classical ML algorithms.
-
-
-## Repository Metrics
+## $\color{#4facfe}{\text{Repository Metrics}}$
 
 - **Primary Language**: Python
 - **Core Modules**: `cv2`, `mediapipe`, `sklearn`, `customtkinter`
 - **Approximate LOC**: 1,000+
 - **Architecture Type**: Desktop Edge Inference Client
 
-
-## FAQ
+## $\color{#4facfe}{\text{FAQ}}$
 
 **Q: Can I run this on a Raspberry Pi?**  
-A: While possible, MediaPipe's Heavy model may struggle with FPS on ARM CPUs without hardware acceleration. Switching to the `pose_landmarker_lite.task` model is recommended for SBCs.
+> **A:** While possible, MediaPipe's Heavy model may struggle with FPS on smaller processors without hardware acceleration. Switching to the `pose_landmarker_lite.task` model is recommended for smaller boards.
 
 **Q: Why isn't there a backend server?**  
-A: To guarantee zero latency and complete privacy, all inference is executed at the edge on the local machine.
+> **A:** To guarantee zero latency and complete privacy, all calculations are executed locally on the machine.
 
-
-## Contact
+## $\color{#4facfe}{\text{Contact}}$
 
 For engineering inquiries or contribution discussions, please open an issue in the repository.
